@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Daily Expense Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Segoe UI;
+background:#f4f6f9;
+}
+
+/* LOGIN */
+
+#loginPage{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:linear-gradient(45deg,#36d1dc,#5b86e5);
+}
+
+.loginBox{
+background:white;
+padding:30px;
+border-radius:10px;
+width:320px;
+text-align:center;
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.loginBox a{
+color:blue;
+cursor:pointer;
+}
+
+/* HEADER */
+
+header{
+background:#2c3e50;
+color:white;
+padding:15px;
+text-align:center;
+font-size:24px;
+}
+
+/* NAVBAR */
+
+nav{
+background:#34495e;
+display:flex;
+justify-content:center;
+}
+
+nav a{
+color:white;
+padding:14px 20px;
+text-decoration:none;
+cursor:pointer;
+}
+
+nav a:hover{
+background:#2c3e50;
+}
+
+/* CONTAINER */
+
+.container{
+padding:30px;
+}
+
+/* DASHBOARD */
+
+.dashboard{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+margin-bottom:30px;
+}
+
+.card{
+flex:1;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 3px 10px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+/* FORM */
+
+form{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 3px 10px rgba(0,0,0,0.2);
+margin-bottom:30px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin:10px 0;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+button{
+background:#3498db;
+color:white;
+padding:10px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+width:100%;
+}
+
+button:hover{
+background:#2980b9;
+}
+
+/* TABLE */
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+margin-top:20px;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#3498db;
+color:white;
+}
+
+.page{
+display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN + REGISTER PAGE -->
+
+<div id="loginPage">
+
+<div class="loginBox">
+
+<!-- LOGIN FORM -->
+
+<div id="loginForm">
+
+<h2>User Login</h2>
+
+<input type="text" id="loginUser" placeholder="Username">
+<input type="password" id="loginPass" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p id="loginMsg"></p>
+
+<p>
+Don't have account ?
+<a onclick="showSignup()">Register</a>
+</p>
+
+</div>
+
+
+<!-- REGISTER FORM -->
+
+<div id="signupForm" style="display:none">
+
+<h2>User Registration</h2>
+
+<input type="text" id="regUser" placeholder="Username">
+<input type="password" id="regPass" placeholder="Password">
+
+<button onclick="register()">Register</button>
+
+<p id="regMsg"></p>
+
+<p>
+Already have account ?
+<a onclick="showLogin()">Login</a>
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- MAIN SYSTEM -->
+
+<div id="mainSystem" style="display:none">
+
+<header>Expense Management System</header>
+
+<nav>
+<a onclick="showPage('dashboard')">Dashboard</a>
+<a onclick="showPage('addExpense')">Add Expense</a>
+<a onclick="showPage('report')">Daily Report</a>
+<a onclick="showPage('monthly')">Monthly Report</a>
+<a onclick="showPage('yearly')">Yearly Report</a>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="page">
+
+<h2>Dashboard</h2>
+
+<div class="dashboard">
+
+<div class="card">
+<h3>Total Expense</h3>
+<h2 id="totalExpense">0</h2>
+</div>
+
+<div class="card">
+<h3>Total Entries</h3>
+<h2 id="totalEntries">0</h2>
+</div>
+
+<div class="card">
+<h3>Average Expense</h3>
+<h2 id="avgExpense">0</h2>
+</div>
+
+</div>
+
+<canvas id="expenseChart"></canvas>
+
+</div>
+
+<!-- ADD EXPENSE -->
+
+<div id="addExpense" class="page">
+
+<form id="expenseForm">
+
+<h2>Add Expense</h2>
+
+<input type="date" id="date" required>
+
+<select id="category">
+<option>Food</option>
+<option>Travel</option>
+<option>Shopping</option>
+<option>Bills</option>
+<option>Other</option>
+</select>
+
+<input type="text" id="desc" placeholder="Description" required>
+
+<input type="number" id="amount" placeholder="Amount" required>
+
+<button type="submit">Add Expense</button>
+
+</form>
+
+</div>
+
+<!-- DAILY REPORT -->
+
+<div id="report" class="page">
+
+<h2>Daily Expense Report</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Date</th>
+<th>Category</th>
+<th>Description</th>
+<th>Amount</th>
+<th>Delete</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+<!-- MONTHLY REPORT -->
+
+<div id="monthly" class="page">
+
+<h2>Monthly Expense Report</h2>
+
+<table>
+<tr>
+<th>Month</th>
+<th>Total Expense</th>
+</tr>
+<tbody id="monthlyReport"></tbody>
+</table>
+
+</div>
+
+<!-- YEARLY REPORT -->
+
+<div id="yearly" class="page">
+
+<h2>Yearly Expense Report</h2>
+
+<table>
+<tr>
+<th>Year</th>
+<th>Total Expense</th>
+</tr>
+<tbody id="yearlyReport"></tbody>
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+let expenses = JSON.parse(localStorage.getItem("expenses")) || []
+let users = JSON.parse(localStorage.getItem("users")) || []
+
+function showSignup(){
+loginForm.style.display="none"
+signupForm.style.display="block"
+}
+
+function showLogin(){
+signupForm.style.display="none"
+loginForm.style.display="block"
+}
+
+function register(){
+
+let user=regUser.value
+let pass=regPass.value
+
+if(user=="" || pass==""){
+regMsg.innerText="Fill all fields"
+return
+}
+
+let exists = users.find(u=>u.username==user)
+
+if(exists){
+regMsg.innerText="User already exists"
+return
+}
+
+users.push({username:user,password:pass})
+
+localStorage.setItem("users",JSON.stringify(users))
+
+regMsg.innerText="Registration Successful"
+
+}
+
+function login(){
+
+let user=loginUser.value
+let pass=loginPass.value
+
+let valid = users.find(u=>u.username==user && u.password==pass)
+
+if(valid){
+
+loginPage.style.display="none"
+mainSystem.style.display="block"
+
+showPage("dashboard")
+loadExpenses()
+
+}
+else{
+loginMsg.innerText="Invalid Username or Password"
+}
+
+}
+
+function showPage(page){
+document.querySelectorAll(".page").forEach(p=>p.style.display="none")
+document.getElementById(page).style.display="block"
+}
+
+expenseForm.addEventListener("submit",function(e){
+
+e.preventDefault()
+
+let expense={
+date:date.value,
+category:category.value,
+desc:desc.value,
+amount:parseFloat(amount.value)
+}
+
+expenses.push(expense)
+
+localStorage.setItem("expenses",JSON.stringify(expenses))
+
+loadExpenses()
+
+expenseForm.reset()
+
+})
+
+function loadExpenses(){
+
+let table=tableBody
+table.innerHTML=""
+
+let total=0
+
+expenses.forEach((exp,index)=>{
+
+total+=exp.amount
+
+let row=table.insertRow()
+
+row.innerHTML=`
+<td>${exp.date}</td>
+<td>${exp.category}</td>
+<td>${exp.desc}</td>
+<td>${exp.amount}</td>
+<td><button onclick="deleteExpense(${index})">Delete</button></td>
+`
+
+})
+
+let avg=expenses.length?total/expenses.length:0
+
+totalExpense.innerText=total
+totalEntries.innerText=expenses.length
+avgExpense.innerText=avg.toFixed(2)
+
+generateMonthlyReport()
+generateYearlyReport()
+drawChart()
+
+}
+
+function deleteExpense(index){
+
+expenses.splice(index,1)
+
+localStorage.setItem("expenses",JSON.stringify(expenses))
+
+loadExpenses()
+
+}
+
+function generateMonthlyReport(){
+
+let monthly={}
+
+expenses.forEach(exp=>{
+
+let month=exp.date.substring(0,7)
+
+if(!monthly[month]) monthly[month]=0
+
+monthly[month]+=exp.amount
+
+})
+
+monthlyReport.innerHTML=""
+
+for(let m in monthly){
+
+let row=monthlyReport.insertRow()
+
+row.innerHTML=`<td>${m}</td><td>${monthly[m]}</td>`
+
+}
+
+}
+
+function generateYearlyReport(){
+
+let yearly={}
+
+expenses.forEach(exp=>{
+
+let year=exp.date.substring(0,4)
+
+if(!yearly[year]) yearly[year]=0
+
+yearly[year]+=exp.amount
+
+})
+
+yearlyReport.innerHTML=""
+
+for(let y in yearly){
+
+let row=yearlyReport.insertRow()
+
+row.innerHTML=`<td>${y}</td><td>${yearly[y]}</td>`
+
+}
+
+}
+
+function drawChart(){
+
+let food=0,travel=0,shopping=0,bills=0,other=0
+
+expenses.forEach(e=>{
+
+if(e.category=="Food") food+=e.amount
+if(e.category=="Travel") travel+=e.amount
+if(e.category=="Shopping") shopping+=e.amount
+if(e.category=="Bills") bills+=e.amount
+if(e.category=="Other") other+=e.amount
+
+})
+
+new Chart(document.getElementById("expenseChart"),{
+
+type:'pie',
+
+data:{
+labels:["Food","Travel","Shopping","Bills","Other"],
+datasets:[{
+data:[food,travel,shopping,bills,other]
+}]
+}
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
